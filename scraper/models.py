@@ -112,3 +112,46 @@ class DayMenu(BaseModel):
     def item_count(self, location_num: str | None = None) -> int:
         return sum(len(m.items) for loc in self.locations
                    if location_num in (None, loc.num) for m in loc.meals)
+
+    # ---- on-disk format (data/menus/YYYY-MM-DD.json) ----------------------------------------
+    # Each dish is stored once in "foods" (lunch and dinner repeat most of a menu) and meals list
+    # {"food": key, "station": ...}. Ingredients are not repeated daily: they live in data/labels.json.
+
+    def to_file(self) -> dict:
+        foods: dict[str, dict] = {}
+        locations = []
+        for loc in self.locations:
+            meals = []
+            for m in loc.meals:
+                entries = []
+                for it in m.items:
+                    key = f"{it.rec_num}*{it.portion}"
+                    if key not in foods:
+                        d = it.model_dump(mode="json", exclude={"ingredients", "station"})
+                        if d["nutrition"] is not None:
+                            d["nutrition"] = {k: v for k, v in d["nutrition"].items() if v is not None}
+                        foods[key] = d
+                    entries.append({"food": key, "station": it.station})
+                meals.append({"meal": m.meal, "label": m.label, "items": entries})
+            locations.append({"num": loc.num, "name": loc.name, "meals": meals})
+        return {"schema_version": self.schema_version, "date": self.date.isoformat(),
+                "scraped_at": self.scraped_at.isoformat(), "source": self.source,
+                "locations": locations, "foods": foods}
+
+    @classmethod
+    def from_file(cls, d: dict, ingredients: dict[str, str | None] | None = None) -> DayMenu:
+        """Inverse of to_file. `ingredients` maps rec_num -> text (from data/labels.json)."""
+        ingredients = ingredients or {}
+        foods = d["foods"]
+        locations = []
+        for loc in d["locations"]:
+            meals = []
+            for m in loc["meals"]:
+                items = []
+                for e in m["items"]:
+                    f = dict(foods[e["food"]])
+                    items.append(Item(**f, station=e["station"], ingredients=ingredients.get(f["rec_num"])))
+                meals.append(Meal(meal=m["meal"], label=m["label"], items=items))
+            locations.append(LocationMenu(num=loc["num"], name=loc["name"], meals=meals))
+        return cls(schema_version=d["schema_version"], date=d["date"], scraped_at=d["scraped_at"],
+                   source=d["source"], locations=locations)

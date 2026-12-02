@@ -18,8 +18,8 @@
 - Diet tags inferred from ingredients/allergens, marked `inferred` (vegetarian/vegan); allergen list from labels
 - Tests on every fixture, incl. not-available, dashes, fractional portion, empty meal, no-data page
 
-## Phase 3: Live scraper → JSON → SQLite (one location/meal, then all)
-## Phase 4: GitHub Actions (scheduled scrape + canary + ci.yml)
+## Phase 3: Live scraper → JSON → SQLite (done)
+## Phase 4: GitHub Actions (scheduled scrape + canary + ci.yml) (written; runs once pushed)
 ## Phase 5: Flask menus browser + sync job
 ## Phase 6: Auth + logging + dashboard charts
 ## Phase 7: JSON API + plate builder

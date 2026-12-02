@@ -12,3 +12,4 @@ data/cache/
 *.log
 PROGRESS.md
 DECISIONS_AND_CONCERNS.md
+logs/
