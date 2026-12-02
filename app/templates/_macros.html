@@ -1,0 +1,47 @@
+{% macro chips(food) -%}
+  {%- set n = food.nutrition() -%}
+  <span class="chips" aria-label="per serving">
+    <span class="chip kcal">{{ '%.0f'|format(n.calories) if n.calories is not none else '?' }} kcal</span>
+    <span class="chip">P {{ '%.0f'|format(n.protein_g) if n.protein_g is not none else '?' }} g</span>
+    <span class="chip">C {{ '%.0f'|format(n.carbs_g) if n.carbs_g is not none else '?' }} g</span>
+    <span class="chip">F {{ '%.0f'|format(n.total_fat_g) if n.total_fat_g is not none else '?' }} g</span>
+  </span>
+{%- endmacro %}
+
+{% macro tag_badges(food) -%}
+  {%- set diet = 'vegan' if 'vegan' in food.tags else ('vegetarian' if 'vegetarian' in food.tags else none) -%}
+  {%- if diet %}<span class="badge diet" title="Inferred from the ingredient list; verify with dining staff">{{ diet }}*</span>{% endif -%}
+  {%- if 'build_your_own' in food.tags %}<span class="badge">build your own</span>{% endif -%}
+{%- endmacro %}
+
+{% macro add_form(food, meal, date, loc, servings, next) -%}
+  {% if current_user.is_authenticated %}
+  <form method="post" action="{{ url_for('views.log_add') }}" class="add-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="food_item_id" value="{{ food.id }}">
+    <input type="hidden" name="meal" value="{{ meal or 'snack' }}">
+    <input type="hidden" name="date" value="{{ date.isoformat() }}">
+    {% if loc %}<input type="hidden" name="loc" value="{{ loc.num }}">{% endif %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <select name="servings" aria-label="Servings of {{ food.display_name|title }}">
+      {% for s in servings %}<option value="{{ s }}" {{ 'selected' if s == 1 }}>{{ '%g'|format(s) }}×</option>{% endfor %}
+    </select>
+    <button type="submit" aria-label="Log {{ food.display_name|title }}">+</button>
+  </form>
+  {% else %}
+  <a href="{{ url_for('auth.login', next=next) }}" role="button" class="outline add-login" aria-label="Log in to log this">+</a>
+  {% endif %}
+{%- endmacro %}
+
+{% macro meter(label, value, goal, unit) -%}
+  <div class="meter-row">
+    <span class="meter-name">{{ label }}</span>
+    {% if goal %}
+      <progress value="{{ [value or 0, goal]|min }}" max="{{ goal }}" aria-label="{{ label }} {{ value }} of {{ goal }} {{ unit }}"></progress>
+      <span class="meter-figure">{{ '%.0f'|format(value or 0) }} / {{ '%.0f'|format(goal) }} {{ unit }}
+        {%- if (value or 0) > goal %} <span class="muted">(+{{ '%.0f'|format(value - goal) }})</span>{% endif %}</span>
+    {% else %}
+      <span class="meter-figure">{{ '%.0f'|format(value or 0) }} {{ unit }} <span class="muted">· no goal set</span></span>
+    {% endif %}
+  </div>
+{%- endmacro %}

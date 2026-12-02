@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "_macros.html" import meter with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% set prev = day.fromordinal(day.toordinal() - 1) %}{% set nxt = day.fromordinal(day.toordinal() + 1) %}
+<div class="day-nav">
+  <a href="{{ url_for('views.dashboard', date=prev.isoformat()) }}" aria-label="Previous day">&larr;</a>
+  <h1 class="page-title">{{ 'Today' if day == today else day.strftime('%A, %B %d') }}</h1>
+  <a href="{{ url_for('views.dashboard', date=nxt.isoformat()) }}" aria-label="Next day">&rarr;</a>
+</div>
+
+<div class="grid dash-top">
+  <article class="viz-root">
+    <h2 class="h4">Totals{% if goals.values()|select|list %} vs your goals{% endif %}</h2>
+    <div class="meters">
+      {{ meter('Calories', totals.calories, goals.calories, 'kcal') }}
+      {{ meter('Protein', totals.protein_g, goals.protein_g, 'g') }}
+      {{ meter('Carbs', totals.carbs_g, goals.carbs_g, 'g') }}
+      {{ meter('Fat', totals.total_fat_g, goals.total_fat_g, 'g') }}
+    </div>
+    <p class="small muted">{{ entries }} item(s) logged.
+      {% if incomplete.get('calories') or incomplete.get('protein_g') %}Some items have no published nutrition, so totals are a minimum.{% endif %}
+      {% if not goals.values()|select|list %}<a href="{{ url_for('auth.account') }}">Set goals</a> if you'd like progress bars.{% endif %}</p>
+  </article>
+
+  <article class="viz-root">
+    <h2 class="h4">Where today's calories come from</h2>
+    {% if split.protein + split.carbs + split.fat == 0 %}
+      <p class="muted">Nothing logged yet.</p>
+    {% else %}
+    <div class="segbar" role="img" aria-label="Protein {{ split.protein }}%, carbs {{ split.carbs }}%, fat {{ split.fat }}% of calories">
+      {% for key, name in [('protein', 'Protein'), ('carbs', 'Carbs'), ('fat', 'Fat')] if split[key] > 0 %}
+        <div class="seg seg-{{ key }}" data-pct="{{ split[key] }}"><span>{{ '%.0f'|format(split[key]) }}%</span></div>
+      {% endfor %}
+    </div>
+    <ul class="legend">
+      <li><span class="swatch seg-protein"></span>Protein {{ '%.0f'|format(split.protein) }}%</li>
+      <li><span class="swatch seg-carbs"></span>Carbs {{ '%.0f'|format(split.carbs) }}%</li>
+      <li><span class="swatch seg-fat"></span>Fat {{ '%.0f'|format(split.fat) }}%</li>
+    </ul>
+    <p class="small muted">Share of calories: protein and carbs 4 kcal/g, fat 9 kcal/g.</p>
+    {% endif %}
+  </article>
+</div>
+
+<article class="viz-root">
+  <header class="chart-head">
+    <h2 class="h4">Trend</h2>
+    <div role="group" class="range-toggle" aria-label="Range">
+      <button type="button" data-range="week" aria-pressed="true">7 days</button>
+      <button type="button" data-range="month" aria-pressed="false" class="outline">30 days</button>
+    </div>
+  </header>
+  <div class="grid">
+    <figure>
+      <figcaption>Calories per day</figcaption>
+      <div class="chart-box"><canvas id="chart-kcal" aria-label="Calories per day" role="img"></canvas></div>
+    </figure>
+    <figure>
+      <figcaption>Protein per day (g)</figcaption>
+      <div class="chart-box"><canvas id="chart-protein" aria-label="Protein per day" role="img"></canvas></div>
+    </figure>
+  </div>
+  <details>
+    <summary class="small">Show as a table</summary>
+    <table class="small" id="trend-table">
+      <thead><tr><th>Date</th><th class="num">kcal</th><th class="num">Protein g</th><th class="num">Carbs g</th><th class="num">Fat g</th></tr></thead>
+      <tbody>
+      {% for r in chart_data.month|reverse %}
+        <tr data-in-week="{{ 'yes' if loop.index <= 7 else 'no' }}"><td>{{ r.date }}</td><td class="num">{{ '%.0f'|format(r.calories) }}</td>
+          <td class="num">{{ '%.0f'|format(r.protein_g) }}</td><td class="num">{{ '%.0f'|format(r.carbs_g) }}</td><td class="num">{{ '%.0f'|format(r.total_fat_g) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </details>
+</article>
+
+<article>
+  <h2 class="h4">Most logged</h2>
+  {% if top %}
+  <table>
+    <thead><tr><th>Dish</th><th class="num">Times</th></tr></thead>
+    <tbody>{% for f, n in top %}<tr><td><a href="{{ url_for('views.item', item_id=f.id) }}">{{ f.display_name|title }}</a></td><td class="num">{{ n }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted">Log a few meals and your regulars show up here.</p>{% endif %}
+</article>
+<script type="application/json" id="chart-data">{{ chart_data|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

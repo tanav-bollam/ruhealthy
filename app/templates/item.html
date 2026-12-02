@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tag_badges with context %}
+{% block title %}{{ food.display_name|title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('views.menus') }}" data-back>&larr; Back</a></p>
+<h1 class="page-title">{{ food.display_name|title }} {{ tag_badges(food) }}</h1>
+<div class="grid">
+  <article class="label-card">
+    <h2 class="h4">Nutrition facts</h2>
+    <p class="muted">Serving size {{ food.serving_size or 'not listed' }}</p>
+    {% if food.calories is none %}
+      <p>Rutgers Dining does not publish nutrition information for this item.</p>
+    {% else %}
+    <table class="facts">
+      <tbody>
+        {% for key, label, unit, sub in [('calories','Calories','',0),('protein_g','Protein','g',0),('carbs_g','Carbohydrates','g',0),
+            ('fiber_g','Fiber','g',1),('sugar_g','Sugars','g',1),('added_sugar_g','Added sugars','g',1),('total_fat_g','Total fat','g',0),
+            ('sat_fat_g','Saturated fat','g',1),('trans_fat_g','Trans fat','g',1),('cholesterol_mg','Cholesterol','mg',0),
+            ('sodium_mg','Sodium','mg',0),('calcium_mg','Calcium','mg',0),('iron_mg','Iron','mg',0)] %}
+          {% set v = food[key] %}
+          <tr class="{{ 'sub' if sub }}"><th scope="row">{{ label }}</th>
+            <td class="num">{% if v is none %}—{% else %}{{ ('%.0f' if key == 'calories' else '%.1f')|format(v) }} {{ unit }}{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if ppk is not none %}<p class="small">{{ '%.1f'|format(ppk) }} g protein per 100 kcal.</p>{% endif %}
+    <p class="small muted">— = not published for this item.</p>
+    {% endif %}
+  </article>
+  <article>
+    <h2 class="h4">Allergens</h2>
+    {% if not food.label_fetched %}<p class="muted">Not fetched yet.</p>
+    {% elif food.allergens %}<p>{{ food.allergens|join(', ') }}</p>
+    {% else %}<p>None listed.</p>{% endif %}
+    <p class="notice small">Allergen and ingredient information comes from Rutgers Dining's labels and may be incomplete
+      or change. All dishes are subject to cross-contact. <strong>Verify with dining staff.</strong></p>
+    {% if food.ingredients %}<h2 class="h4">Ingredients</h2><p class="small ingredients">{{ food.ingredients }}</p>{% endif %}
+    {% if seen %}
+    <h2 class="h4">Recently on the menu</h2>
+    <ul class="small">{% for d, m, l, st in seen %}<li>{{ d.strftime('%a %b %d') }} · {{ l }} · {{ meal_names.get(m, m) }}{% if st %} · {{ st }}{% endif %}</li>{% endfor %}</ul>
+    {% endif %}
+  </article>
+</div>
+{% if current_user.is_authenticated %}
+<article>
+  <h2 class="h4">Log it</h2>
+  <form method="post" action="{{ url_for('views.log_add') }}" class="grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="food_item_id" value="{{ food.id }}">
+    <label>Servings <select name="servings">{% for s in servings %}<option value="{{ s }}" {{ 'selected' if s == 1 }}>{{ '%g'|format(s) }}</option>{% endfor %}</select></label>
+    <label>Meal <select name="meal">{% for m in ['breakfast','lunch','dinner','late_night','snack'] %}<option value="{{ m }}">{{ meal_names.get(m, m) }}</option>{% endfor %}</select></label>
+    <label>Date <input type="date" name="date" value="{{ today.isoformat() }}"></label>
+    <button type="submit">Add to log</button>
+  </form>
+</article>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}About &amp; data{% endblock %}
+{% block content %}
+<h1 class="page-title">About &amp; data</h1>
+<p>RUHealthy shows Rutgers–New Brunswick dining hall menus with nutrition facts, lets you log what you eat,
+  and shows your totals. It is a student project, not an official Rutgers service.</p>
+<h2 class="h4">Where the data comes from</h2>
+<p>A scheduled job reads Rutgers Dining Services' public menu portal once a day, politely (identified bot, slow,
+  cached), and commits the day's menu as a JSON file. This site loads those files.
+  {% if actions_url %}<a href="{{ actions_url }}" rel="noopener">See the scrape runs on GitHub Actions</a>.{% endif %}</p>
+<table>
+  <thead><tr><th>Dining hall</th><th>Latest menu</th><th>Last successful scrape</th><th class="num">Dishes</th></tr></thead>
+  <tbody>
+  {% for st in status %}
+    <tr><td>{{ st.location.name }}</td><td>{{ st.last_menu_date.strftime('%a %b %d, %Y') }}</td>
+      <td>{{ st.last_scraped_at.strftime('%Y-%m-%d %H:%M') }} UTC</td><td class="num">{{ st.items }}</td></tr>
+  {% else %}<tr><td colspan="4">No menus loaded yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% if dates %}<p class="small muted">Menus loaded for {{ dates|length }} day(s): {{ dates[0].isoformat() }} – {{ dates[-1].isoformat() }}.</p>{% endif %}
+<h2 class="h4">Notes</h2>
+<ul class="small">
+  <li>Values the dining portal leaves blank are shown as “—” and are never counted as zero.</li>
+  <li>Vegetarian/vegan tags are <em>inferred</em> from ingredient lists; the portal does not publish them.</li>
+  <li>Goals are yours to set (or not). RUHealthy shows progress; it doesn't recommend targets.</li>
+</ul>
+<h2 class="h4">Usage</h2>
+<p>{{ usage.registered }} registered account(s), {{ usage.weekly_active }} active in the last 7 days.
+  <span class="small muted">Counted from each account's last active date only: no tracking, analytics or IP logs.</span></p>
+{% endblock %}

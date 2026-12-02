@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Build a plate{% endblock %}
+{% block content %}
+<h1 class="page-title">Build a plate</h1>
+<p class="muted">Pick a hall, a meal and a protein target. RUHealthy finds the combination of up to N dishes
+  (one serving each) that reaches it with the fewest calories, and shows how that compares with your calorie target.
+  It's one way to get there, not a prescription.</p>
+{% if not locs %}<article><p>No menu data loaded yet.</p></article>{% else %}
+<form method="get" class="pickers">
+  <input type="hidden" name="go" value="1">
+  <div class="grid">
+    <label>Dining hall <select name="loc">{% for l in locs %}<option value="{{ l.num }}" {{ 'selected' if l.num == loc.num }}>{{ l.name }}</option>{% endfor %}</select></label>
+    <label>Date <input type="date" name="date" value="{{ date.isoformat() }}"></label>
+    <label>Meal <select name="meal">{% for m in meals %}<option value="{{ m }}" {{ 'selected' if m == meal }}>{{ meal_names.get(m, m) }}</option>{% else %}<option value="">(no menu this day)</option>{% endfor %}</select></label>
+  </div>
+  <div class="grid">
+    <label>Protein target (g) <input type="number" name="protein" min="5" max="300" step="1" value="{{ '%g'|format(protein) }}" required></label>
+    <label>Calorie target (optional) <input type="number" name="kcal" min="100" max="5000" step="10" value="{{ '%g'|format(kcal) if kcal }}"></label>
+    <label>Max dishes <input type="number" name="max_items" min="1" max="6" value="{{ max_items }}"></label>
+  </div>
+  <fieldset class="filters">
+    <legend class="small">Only dishes that are…</legend>
+    <label class="chip-toggle"><input type="checkbox" name="tag" value="vegetarian" {{ 'checked' if 'vegetarian' in filters.tags }}> Vegetarian*</label>
+    <label class="chip-toggle"><input type="checkbox" name="tag" value="vegan" {{ 'checked' if 'vegan' in filters.tags }}> Vegan*</label>
+    {% for a in allergens %}<label class="chip-toggle"><input type="checkbox" name="exclude" value="{{ a }}" {{ 'checked' if a in filters.exclude_allergens }}> no {{ a }}</label>{% endfor %}
+  </fieldset>
+  <button type="submit">Suggest a plate</button>
+</form>
+{% if error %}<p class="flash flash-error">{{ error }}</p>{% endif %}
+{% if result %}{% set r = result.as_dict() %}
+<article class="plate-result">
+  {% if not r['items'] %}
+    <p>No dishes on this menu have published nutrition that fit these filters.</p>
+  {% else %}
+  <h2 class="h4">{% if r.meets_protein %}{{ r.protein_g }} g protein in {{ r.calories }} kcal{% else %}Closest: {{ r.protein_g }} g protein (target {{ '%g'|format(protein) }} g){% endif %}</h2>
+  <ul>{% for it in r['items'] %}<li><a href="{{ url_for('views.item', item_id=it.id) }}">{{ it.name|title }}</a>
+    <span class="muted small">{{ it.station or '' }}</span> · {{ it.calories }} kcal · {{ it.protein_g }} g protein</li>{% endfor %}</ul>
+  <p class="small">Total: {{ r.calories }} kcal · P {{ r.protein_g }} g · C {{ r.carbs_g }} g · F {{ r.fat_g }} g
+    {% if r.kcal_delta is not none %} · {{ '%+d'|format(r.kcal_delta) }} kcal vs your {{ '%g'|format(kcal) }} kcal target{% endif %}</p>
+  {% if current_user.is_authenticated %}
+  <form method="post" action="{{ url_for('views.plate_log') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for it in r['items'] %}<input type="hidden" name="food_item_id" value="{{ it.id }}">{% endfor %}
+    <input type="hidden" name="meal" value="{{ meal }}"><input type="hidden" name="date" value="{{ date.isoformat() }}"><input type="hidden" name="loc" value="{{ loc.num }}">
+    <button type="submit">Log this plate</button>
+  </form>
+  {% endif %}
+  {% endif %}
+</article>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "auth/_form.html" import field %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<h1 class="page-title">Account</h1>
+<p class="muted">Signed in as {{ user.email }}.</p>
+<article>
+  <h2 class="h4">Your goals (optional)</h2>
+  <p class="small muted">Set any, all or none. The dashboard shows progress toward the goals you choose; RUHealthy
+    doesn't suggest targets. For help choosing, Rutgers Dining's nutritionists list a contact on every
+    nutrition label: nutrition@dining.rutgers.edu.</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="grid">
+      {{ field(form.goal_kcal, {'min': 0, 'step': 1}) }}
+      {{ field(form.goal_protein_g, {'min': 0, 'step': 1}) }}
+      {{ field(form.goal_carbs_g, {'min': 0, 'step': 1}) }}
+      {{ field(form.goal_fat_g, {'min': 0, 'step': 1}) }}
+    </div>
+    {{ form.submit() }}
+  </form>
+</article>
+<details class="danger-zone">
+  <summary>Delete account</summary>
+  <p class="small">This permanently deletes your account, every log entry and custom food.</p>
+  <form method="post" action="{{ url_for('auth.delete_account') }}">
+    {{ delete_form.hidden_tag() }}
+    {{ field(delete_form.password, {'autocomplete': 'current-password'}) }}
+    {{ delete_form.submit(class_='secondary') }}
+  </form>
+</details>
+{% endblock %}

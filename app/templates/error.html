@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ code }} · {{ name }}</h1>
+<p>{{ description }}</p>
+<p><a href="{{ url_for('views.menus') }}">Back to menus</a></p>
+{% endblock %}

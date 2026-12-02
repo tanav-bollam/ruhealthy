@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chips, tag_badges, add_form with context %}
+{% block title %}Menus{% endblock %}
+{% block content %}
+{% set here = request.full_path %}
+{% macro item_row(r, show_station=False) %}
+  <li class="item">
+    <div class="item-main">
+      <a href="{{ url_for('views.item', item_id=r.food.id) }}" class="item-name">{{ r.food.display_name|title }}</a>
+      <span class="muted small">{{ r.food.serving_size or '' }}{% if show_station and r.station %} · {{ r.station }}{% endif %}</span>
+      {{ tag_badges(r.food) }}
+      <div>{% if r.food.calories is none %}<span class="muted small">Nutrition not available</span>{% else %}{{ chips(r.food) }}
+        {% if r.protein_per_100kcal is not none and filters.sort == 'protein_per_kcal' %}<span class="chip ppk">{{ '%.1f'|format(r.protein_per_100kcal) }} g protein / 100 kcal</span>{% endif %}{% endif %}</div>
+    </div>
+    {{ add_form(r.food, meal, date, loc, servings, request.full_path) }}
+  </li>
+{% endmacro %}
+<h1 class="page-title">{{ loc.name if loc else 'Menus' }}</h1>
+{% if not locs %}
+  <article><p>No menu data has been loaded yet. Run <code>flask seed-demo</code> or <code>flask sync</code>.</p></article>
+{% else %}
+<form method="get" class="pickers" id="menu-form">
+  <div class="grid">
+    <label>Dining hall
+      <select name="loc" data-autosubmit>
+        {% for l in locs %}<option value="{{ l.num }}" {{ 'selected' if l.num == loc.num }}>{{ l.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Date
+      <input type="date" name="date" value="{{ date.isoformat() }}" data-autosubmit>
+    </label>
+    <label>Sort
+      <select name="sort" data-autosubmit>
+        {% for k, v in sorts.items() %}<option value="{{ k }}" {{ 'selected' if k == filters.sort }}>{{ v }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  {% if meals %}
+  <div class="meal-tabs" role="navigation" aria-label="Meal">
+    {% for m in meals %}
+      <a href="{{ url_for('views.menus', loc=loc.num, date=date.isoformat(), meal=m, sort=filters.sort, tag=filters.tags|list) }}"
+         {{ 'aria-current=page' if m == meal }}>{{ meal_names.get(m, m|title) }}</a>
+    {% endfor %}
+  </div>
+  <input type="hidden" name="meal" value="{{ meal }}">
+  {% endif %}
+  <fieldset class="filters">
+    <legend class="sr-only">Filters</legend>
+    {% for k, v in quick_tags.items() %}
+      <label class="chip-toggle"><input type="checkbox" name="tag" value="{{ k }}" {{ 'checked' if k in filters.tags }} data-autosubmit> {{ v }}</label>
+    {% endfor %}
+    <details {{ 'open' if filters.kcal_min is not none or filters.kcal_max is not none or filters.min_protein is not none or filters.exclude_allergens or filters.q }}>
+      <summary>More filters</summary>
+      <div class="grid">
+        <label>Search <input type="search" name="q" value="{{ filters.q }}" placeholder="e.g. chicken"></label>
+        <label>Min kcal <input type="number" name="kcal_min" min="0" step="10" value="{{ filters.kcal_min if filters.kcal_min is not none }}"></label>
+        <label>Max kcal <input type="number" name="kcal_max" min="0" step="10" value="{{ filters.kcal_max if filters.kcal_max is not none }}"></label>
+        <label>Min protein (g) <input type="number" name="min_protein" min="0" step="1" value="{{ filters.min_protein if filters.min_protein is not none }}"></label>
+      </div>
+      <p class="small"><strong>Allergen-safe mode</strong>: hide dishes that list…</p>
+      <div class="allergens">
+        {% for a in allergens %}<label class="chip-toggle"><input type="checkbox" name="exclude" value="{{ a }}" {{ 'checked' if a in filters.exclude_allergens }}> {{ a }}</label>{% endfor %}
+      </div>
+      {% if filters.exclude_allergens %}
+      <p class="notice small">Dishes whose allergen list we have not fetched yet are hidden too. This list comes from
+        Rutgers Dining's labels and can be incomplete or change; <strong>always verify with dining staff</strong>.</p>
+      {% endif %}
+      <button type="submit">Apply</button>
+      <a href="{{ url_for('views.menus', loc=loc.num, date=date.isoformat(), meal=meal) }}" role="button" class="secondary outline">Clear</a>
+    </details>
+  </fieldset>
+</form>
+
+{% if not meals %}
+  <article class="empty">
+    <h2>No menu for {{ loc.name }} on {{ date.strftime('%A, %B %d') }}</h2>
+    <p>The hall may be closed (breaks, holidays) or the menu has not been published yet.</p>
+    {% if nearest %}<p>Days with menus:
+      {% for d in nearest %}<a href="{{ url_for('views.menus', loc=loc.num, date=d.isoformat()) }}">{{ d.strftime('%a %b %d') }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+  </article>
+{% elif not rows %}
+  <article class="empty"><p>{{ meal_names.get(meal, meal) }} is listed for this day but has no dishes on the menu.</p></article>
+{% else %}
+  <p class="muted small" id="result-count">{{ shown|length }} of {{ rows|length }} dishes{% if filters.active %} match your filters{% endif %} · per serving · * diet tags are inferred from ingredients</p>
+  {% if groups is not none %}
+    {% for station, items in groups %}
+      <section class="station">
+        <h2 class="station-name">{{ station }}</h2>
+        <ul class="items">{% for r in items %}{{ item_row(r) }}{% endfor %}</ul>
+      </section>
+    {% endfor %}
+  {% else %}
+    <ul class="items">{% for r in shown %}{{ item_row(r, True) }}{% endfor %}</ul>
+  {% endif %}
+  {% if not shown %}<p>No dishes match. <a href="{{ url_for('views.menus', loc=loc.num, date=date.isoformat(), meal=meal) }}">Clear filters</a></p>{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}
+

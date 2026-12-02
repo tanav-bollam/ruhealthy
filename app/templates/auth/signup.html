@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "auth/_form.html" import field %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1 class="page-title">Create an account</h1>
+  <p class="muted small">Your log is private to you. Only your email and a password hash are stored.</p>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.email, {'autocomplete': 'email'}) }}
+    {{ field(form.password, {'autocomplete': 'new-password', 'minlength': 8}) }}
+    {{ field(form.confirm, {'autocomplete': 'new-password'}) }}
+    {{ form.submit() }}
+  </form>
+  <p class="small">Already have one? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</article>
+{% endblock %}

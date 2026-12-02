@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RUHealthy{% endblock %} · RUHealthy</title>
+  <meta name="description" content="Rutgers dining hall menus with nutrition facts, a food log and simple dashboards.">
+  <meta name="theme-color" content="#cc0033">
+  <link rel="manifest" href="{{ url_for('views.manifest') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icons/icon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/pico.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="container">
+    <nav>
+      <ul><li><a href="{{ url_for('views.menus') }}" class="brand"><strong>RU<span>Healthy</span></strong></a></li></ul>
+      <ul>
+        <li><a href="{{ url_for('views.menus') }}">Menus</a></li>
+        <li><a href="{{ url_for('views.plate') }}">Build a plate</a></li>
+        {% if current_user.is_authenticated %}
+          <li><a href="{{ url_for('views.log_page') }}">Log</a></li>
+          <li><a href="{{ url_for('views.dashboard') }}">Dashboard</a></li>
+          <li><a href="{{ url_for('auth.account') }}">Account</a></li>
+          <li><form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="link">Log out</button></form></li>
+        {% else %}
+          <li><a href="{{ url_for('auth.login', next=request.full_path if request.endpoint != 'auth.login' else None) }}">Log in</a></li>
+          <li><a href="{{ url_for('auth.signup') }}" role="button" class="outline">Sign up</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<p class="flash flash-{{ cat }}" role="status">{{ msg }}</p>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="container small muted">
+    Menu data from Rutgers Dining Services' public menu portal, refreshed daily.
+    Nutrition and allergen info can change; ask dining staff if you have an allergy.
+    · <a href="{{ url_for('views.about') }}">About &amp; data</a>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,8 @@
+{% macro field(f, attrs={}) -%}
+  {%- set a = dict(attrs) -%}
+  {%- if f.errors %}{% set _ = a.update({'aria-invalid': 'true'}) %}{% endif -%}
+  <label>{{ f.label.text }}
+    {{ f(**a) }}
+    {% for e in f.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+  </label>
+{%- endmacro %}

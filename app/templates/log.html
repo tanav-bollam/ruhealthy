@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Log{% endblock %}
+{% block content %}
+{% set prev = day.fromordinal(day.toordinal() - 1) %}{% set nxt = day.fromordinal(day.toordinal() + 1) %}
+<div class="day-nav">
+  <a href="{{ url_for('views.log_page', date=prev.isoformat()) }}" aria-label="Previous day">&larr;</a>
+  <h1 class="page-title">{{ 'Today' if day == today else day.strftime('%A, %B %d') }}</h1>
+  <a href="{{ url_for('views.log_page', date=nxt.isoformat()) }}" aria-label="Next day">&rarr;</a>
+</div>
+{% set t = totals.values %}
+<p class="totals-line">
+  <strong>{{ '%.0f'|format(t.calories) }}</strong> kcal ·
+  <strong>{{ '%.0f'|format(t.protein_g) }}</strong> g protein ·
+  <strong>{{ '%.0f'|format(t.carbs_g) }}</strong> g carbs ·
+  <strong>{{ '%.0f'|format(t.total_fat_g) }}</strong> g fat
+  {% if totals.missing.calories or totals.missing.protein_g %}<span class="muted small">(at least: some items have no published nutrition)</span>{% endif %}
+  · <a href="{{ url_for('views.dashboard', date=day.isoformat()) }}">Dashboard</a>
+</p>
+
+{% for meal in meals %}
+  {% set entries = groups.get(meal, []) %}
+  <section class="log-meal">
+    <header class="log-meal-head">
+      <h2 class="h4">{{ meal_names.get(meal, meal) }}</h2>
+      {% if meal != 'snack' %}
+      <form method="post" action="{{ url_for('views.log_repeat') }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="meal" value="{{ meal }}"><input type="hidden" name="date" value="{{ day.isoformat() }}">
+        <button type="submit" class="link small">Repeat yesterday's {{ meal_names.get(meal, meal)|lower }}</button>
+      </form>
+      {% endif %}
+    </header>
+    {% if entries %}
+    <table class="log-table">
+      <thead><tr><th>Item</th><th>Servings</th><th class="num">kcal</th><th class="num">Protein</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+      {% for e in entries %}{% set n = entry_nutrition(e) %}
+        <tr>
+          <td>{% if e.food_item %}<a href="{{ url_for('views.item', item_id=e.food_item_id) }}">{{ e.name|title }}</a>{% else %}{{ e.name }} <span class="badge">custom</span>{% endif %}</td>
+          <td>
+            <form method="post" action="{{ url_for('views.log_edit', entry_id=e.id) }}" class="inline servings-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="number" name="servings" value="{{ '%g'|format(e.servings) }}" min="0.25" max="20" step="0.25" aria-label="Servings of {{ e.name }}">
+              <button type="submit" class="link small">Save</button>
+            </form>
+          </td>
+          <td class="num">{{ '%.0f'|format(n.calories) if n.calories is not none else '—' }}</td>
+          <td class="num">{{ ('%.1f g'|format(n.protein_g)) if n.protein_g is not none else '—' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('views.log_delete', entry_id=e.id) }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="link small danger" aria-label="Remove {{ e.name }}">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted small">Nothing logged.</p>{% endif %}
+  </section>
+{% endfor %}
+
+<details class="custom-food">
+  <summary>Add food that isn't on a dining hall menu</summary>
+  <form method="post" action="{{ url_for('views.log_custom') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="date" value="{{ day.isoformat() }}">
+    <div class="grid">
+      <label>Name <input name="name" required maxlength="160" placeholder="e.g. Protein bar"></label>
+      <label>Meal <select name="meal">{% for m in meals %}<option value="{{ m }}" {{ 'selected' if m == 'snack' }}>{{ meal_names.get(m, m) }}</option>{% endfor %}</select></label>
+      <label>Servings <input type="number" name="servings" value="1" min="0.25" max="20" step="0.25"></label>
+    </div>
+    <div class="grid">
+      <label>kcal <input type="number" name="calories" min="0" max="10000" step="any"></label>
+      <label>Protein g <input type="number" name="protein_g" min="0" max="10000" step="any"></label>
+      <label>Carbs g <input type="number" name="carbs_g" min="0" max="10000" step="any"></label>
+      <label>Fat g <input type="number" name="total_fat_g" min="0" max="10000" step="any"></label>
+    </div>
+    <button type="submit">Add</button>
+  </form>
+</details>
+<p class="small"><a href="{{ url_for('views.menus') }}">Browse menus to log dining hall food &rarr;</a></p>
+{% endblock %}

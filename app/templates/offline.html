@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Offline{% endblock %}
+{% block content %}
+<h1 class="page-title">You're offline</h1>
+<p>Pages you visited recently are still available. Logging food needs a connection.</p>
+<p><a href="{{ url_for('views.menus') }}">Try menus again</a></p>
+{% endblock %}

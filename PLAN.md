@@ -20,10 +20,10 @@
 
 ## Phase 3: Live scraper → JSON → SQLite (done)
 ## Phase 4: GitHub Actions (scheduled scrape + canary + ci.yml) (written; runs once pushed)
-## Phase 5: Flask menus browser + sync job
-## Phase 6: Auth + logging + dashboard charts
-## Phase 7: JSON API + plate builder
-## Phase 8: PWA fallback (no Mac here; SwiftUI source can be written but not built/verified on Windows)
+## Phase 5: Flask menus browser + sync job (done)
+## Phase 6: Auth + logging + dashboard charts (done)
+## Phase 7: JSON API + plate builder (done)
+## Phase 8: PWA fallback (done: installable PWA, offline menus; SwiftUI not built, no Mac)
 ## Phase 9: Seed/demo, Docker, deploy, README
 
 ## Open questions for the owner
