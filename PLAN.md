@@ -24,9 +24,20 @@
 ## Phase 6: Auth + logging + dashboard charts (done)
 ## Phase 7: JSON API + plate builder (done)
 ## Phase 8: PWA fallback (done: installable PWA, offline menus; SwiftUI not built, no Mac)
-## Phase 9: Seed/demo, Docker, deploy, README
+## Phase 9: Seed/demo, Docker, deploy, README (done locally; deploy needs the owner)
+- `flask seed-demo`, Dockerfile + docker-compose (gunicorn), render.yaml, README with screenshots, docs/ARCHITECTURE.md
+- Postgres supported via RUHEALTHY_DATABASE_URL (app tests pass on Postgres 17 with RUHEALTHY_TEST_PG)
+
+## Acceptance criteria (SPEC)
+- [ ] Scheduled workflow green 3 consecutive days: needs the repo pushed to GitHub (workflow written; the
+      same scrape ran locally for 7 days, all exit 0; live canary passes)
+- [x] Fresh clone + `docker compose up` + `flask seed-demo` works with no internet (checked with `--network none`)
+- [x] Logging an item updates dashboard totals: `tests/test_views.py::test_logging_updates_dashboard_totals`
+- [ ] Deployed URL works on a phone: needs the owner to deploy (render.yaml ready); mobile layout checked
+      in headless Chrome at 412 px, light and dark
 
 ## Open questions for the owner
 - `scraper.contact` in config.yaml: what contact (repo URL / email) to put in the bot's User-Agent?
-- GitHub repo: create `ruhealthy` (public, for free Actions minutes) before Phase 4.
+- GitHub repo: create `ruhealthy` (public, for free Actions minutes) and push; the daily workflow starts then.
+- License: none chosen yet (vendored Pico.css and Chart.js are MIT, licenses in app/static/vendor/).
 - FoodPro is no longer linked from food.rutgers.edu (students go to Nutrislice). It is live today, but consider emailing Rutgers Dining.

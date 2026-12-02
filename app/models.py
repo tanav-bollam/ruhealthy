@@ -177,8 +177,17 @@ class ScrapeStatus(Base):
     location: Mapped[Location] = relationship()
 
 
+def normalize_db_url(url: str) -> str:
+    """Hosts hand out postgres:// or postgresql:// URLs; SQLAlchemy needs the psycopg (v3) driver named."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 def make_engine(url: str) -> Engine:
-    engine = create_engine(url, future=True)
+    url = normalize_db_url(url)
+    engine = create_engine(url, future=True, pool_pre_ping=not url.startswith("sqlite"))
     if url.startswith("sqlite"):
         @event.listens_for(engine, "connect")
         def _pragmas(conn, _record):  # noqa: ANN001

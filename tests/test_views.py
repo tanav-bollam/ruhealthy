@@ -219,3 +219,26 @@ def test_cli_seed_demo_and_stats(app):
     from app.models import LogEntry
     with app.app_context():
         assert db().scalar(select(func.count()).select_from(LogEntry)) > 20
+
+
+def test_db_url_normalisation():
+    from app.models import normalize_db_url
+
+    assert normalize_db_url("postgres://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
+    assert normalize_db_url("postgresql://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
+    assert normalize_db_url("sqlite:///x.db") == "sqlite:///x.db"
+
+
+def test_seed_demo_at_startup(tmp_path, data_dir):
+    """RUHEALTHY_SEED_DEMO=1 (ephemeral free hosts): the demo account exists right after start, once."""
+    from app import create_app, db
+    from app.models import User
+
+    cfg = {"TESTING": True, "SECRET_KEY": "t", "DATA_DIR": data_dir, "SYNC_URL": "", "SEED_DEMO": True,
+           "DATABASE_URL": f"sqlite:///{(tmp_path / 'seed.sqlite3').as_posix()}", "WTF_CSRF_ENABLED": False}
+    app = create_app(cfg)
+    create_app(cfg)                                  # second start must not duplicate or reset
+    with app.app_context():
+        assert db().scalar(select(func.count()).select_from(User)) == 1
+    c = app.test_client()
+    assert c.post("/login", data={"email": "demo@example.com", "password": "demo-password"}).status_code == 302

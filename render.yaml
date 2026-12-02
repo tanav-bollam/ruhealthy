@@ -1,0 +1,33 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec): free Docker web service.
+# Not deployed by this repo; the owner connects it in the Render dashboard (New > Blueprint).
+#
+# Free-plan facts (checked 2026-12-02 at https://render.com/docs/free): the service spins down after
+# 15 minutes without traffic, and its filesystem is ephemeral, so a SQLite file is wiped on every
+# restart/spin-down. Two ways to live with that:
+#   * demo: leave RUHEALTHY_DATABASE_URL empty; menus are baked into the image and the demo account
+#     is recreated at startup (RUHEALTHY_SEED_DEMO=1). Accounts made by visitors do not survive.
+#   * real use: set RUHEALTHY_DATABASE_URL to an external Postgres URL (postgres://...); tested
+#     against Postgres 17. Render's own free Postgres expires after 30 days.
+services:
+  - type: web
+    name: ruhealthy
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: RUHEALTHY_SECRET_KEY
+        generateValue: true
+      - key: RUHEALTHY_SECURE_COOKIES
+        value: "1"
+      - key: RUHEALTHY_BEHIND_PROXY
+        value: "1"
+      - key: RUHEALTHY_SEED_DEMO
+        value: "1"
+      # e.g. https://raw.githubusercontent.com/<owner>/ruhealthy/main/data (fresh menus from the daily workflow)
+      - key: RUHEALTHY_SYNC_URL
+        sync: false
+      - key: RUHEALTHY_GITHUB_REPO
+        sync: false
+      - key: RUHEALTHY_DATABASE_URL
+        sync: false

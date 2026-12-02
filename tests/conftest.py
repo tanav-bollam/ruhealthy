@@ -1,5 +1,7 @@
 """Shared fixtures: an app on a temp SQLite DB, loaded from the real fixture day (no network)."""
 
+import os
+import uuid
 from pathlib import Path
 
 import pytest
@@ -23,6 +25,19 @@ def data_dir(tmp_path_factory):
     return d
 
 
+def fresh_db_url(tmp_path, name: str) -> str:
+    """SQLite file per test; or, with RUHEALTHY_TEST_PG=postgresql://user:pw@host:port, a new Postgres database per test."""
+    pg = os.environ.get("RUHEALTHY_TEST_PG")
+    if not pg:
+        return f"sqlite:///{(tmp_path / f'{name}.sqlite3').as_posix()}"
+    import psycopg
+
+    db = f"t_{uuid.uuid4().hex[:12]}"
+    with psycopg.connect(pg.rstrip("/") + "/postgres", autocommit=True) as conn:
+        conn.execute(f'CREATE DATABASE "{db}"')
+    return pg.rstrip("/") + "/" + db
+
+
 @pytest.fixture()
 def app(tmp_path, data_dir):
     from app import create_app
@@ -30,7 +45,7 @@ def app(tmp_path, data_dir):
     app = create_app({
         "TESTING": True,
         "SECRET_KEY": "test",
-        "DATABASE_URL": f"sqlite:///{(tmp_path / 'test.sqlite3').as_posix()}",
+        "DATABASE_URL": fresh_db_url(tmp_path, "test"),
         "DATA_DIR": data_dir,
         "SYNC_URL": "",
         "WTF_CSRF_ENABLED": False,
@@ -43,7 +58,7 @@ def csrf_app(tmp_path, data_dir):
     from app import create_app
 
     return create_app({"TESTING": True, "SECRET_KEY": "test", "DATA_DIR": data_dir, "SYNC_URL": "",
-                       "DATABASE_URL": f"sqlite:///{(tmp_path / 'csrf.sqlite3').as_posix()}"})
+                       "DATABASE_URL": fresh_db_url(tmp_path, "csrf")})
 
 
 def signup(client, email="a@example.com", password="password123"):

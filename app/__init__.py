@@ -7,7 +7,10 @@ Config comes from environment variables (all optional):
   RUHEALTHY_SYNC_URL     raw GitHub URL of that folder, e.g.
                          https://raw.githubusercontent.com/<owner>/ruhealthy/main/data
   RUHEALTHY_SYNC_MINUTES how often to pull it (default 180; 0 = only at startup)
+  RUHEALTHY_SEED_DEMO    1 = create the demo account at startup if missing (for demo deploys on ephemeral disks)
   RUHEALTHY_GITHUB_REPO  "<owner>/ruhealthy", for the About page's link to the scrape workflow
+  RUHEALTHY_SECURE_COOKIES 1 = cookies only over HTTPS (set on any HTTPS deploy)
+  RUHEALTHY_BEHIND_PROXY 1 = trust one proxy's X-Forwarded-For/Proto/Host (hosts that terminate TLS)
 """
 
 from __future__ import annotations
@@ -55,12 +58,13 @@ def create_app(overrides: dict | None = None) -> Flask:
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     app.config.update(
         SECRET_KEY=None,
-        DATABASE_URL=os.environ.get(
-            "RUHEALTHY_DATABASE_URL", f"sqlite:///{(Path(app.instance_path) / 'ruhealthy.sqlite3').as_posix()}"),
-        DATA_DIR=Path(os.environ.get("RUHEALTHY_DATA_DIR", ROOT / "data")),
+        DATABASE_URL=os.environ.get("RUHEALTHY_DATABASE_URL")   # empty counts as unset
+        or f"sqlite:///{(Path(app.instance_path) / 'ruhealthy.sqlite3').as_posix()}",
+        DATA_DIR=Path(os.environ.get("RUHEALTHY_DATA_DIR") or ROOT / "data"),
         SYNC_URL=os.environ.get("RUHEALTHY_SYNC_URL", ""),
-        SYNC_MINUTES=int(os.environ.get("RUHEALTHY_SYNC_MINUTES", "180")),
+        SYNC_MINUTES=int(os.environ.get("RUHEALTHY_SYNC_MINUTES") or "180"),
         GITHUB_REPO=os.environ.get("RUHEALTHY_GITHUB_REPO", ""),
+        SEED_DEMO=os.environ.get("RUHEALTHY_SEED_DEMO", "0") == "1",   # demo deploys on ephemeral disks
         LOAD_LOCAL_DATA=True,            # ingest DATA_DIR at startup if the DB has no menus
         API_TOKEN_DAYS=30,
         SESSION_COOKIE_HTTPONLY=True,
@@ -74,6 +78,10 @@ def create_app(overrides: dict | None = None) -> Flask:
         app.config.update(overrides)
     if not app.config["SECRET_KEY"]:
         app.config["SECRET_KEY"] = _secret_key(Path(app.instance_path))
+
+    if os.environ.get("RUHEALTHY_BEHIND_PROXY") == "1":   # TLS ends at the host's proxy (Render etc.)
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     Session = make_sessionmaker(app.config["DATABASE_URL"])
     app.extensions["db_sessionmaker"] = Session
@@ -130,6 +138,8 @@ def create_app(overrides: dict | None = None) -> Flask:
 
     if app.config["LOAD_LOCAL_DATA"]:
         _load_local_if_empty(app)
+    if app.config["SEED_DEMO"]:
+        _seed_demo_if_missing(app)
     if app.config["SYNC_URL"]:
         _start_sync_thread(app)
     return app
@@ -160,6 +170,20 @@ def _load_local_if_empty(app: Flask) -> None:
         s.commit()
     if loaded:
         log.info("loaded %d local day files from %s", len(loaded), data)
+
+
+def _seed_demo_if_missing(app: Flask) -> None:
+    """RUHEALTHY_SEED_DEMO=1: make sure the demo account exists (a free host's disk is wiped on every restart)."""
+    from sqlalchemy import select
+
+    from app.cli import DEMO_EMAIL, seed_demo_user
+    from app.models import User
+
+    with app.extensions["db_sessionmaker"]() as s:
+        if s.scalar(select(User.id).where(User.email == DEMO_EMAIL)) is None:
+            n = seed_demo_user(s, today())
+            s.commit()
+            log.info("seeded demo user %s with %d log entries", DEMO_EMAIL, n)
 
 
 def _start_sync_thread(app: Flask) -> None:

@@ -1,0 +1,21 @@
+# Local run, no internet needed after the image is built:
+#   docker compose up -d --build
+#   docker compose exec web flask seed-demo      # demo@example.com / demo-password
+#   open http://localhost:8000
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Leave empty to generate one into the instance volume on first start.
+      RUHEALTHY_SECRET_KEY: ${RUHEALTHY_SECRET_KEY:-}
+      # Raw GitHub URL of data/ to pull fresh menus from (empty = offline, use the baked-in data).
+      RUHEALTHY_SYNC_URL: ${RUHEALTHY_SYNC_URL:-}
+      RUHEALTHY_GITHUB_REPO: ${RUHEALTHY_GITHUB_REPO:-}
+    volumes:
+      - instance:/app/instance
+    restart: unless-stopped
+
+volumes:
+  instance:

@@ -38,7 +38,7 @@ class LabelStore:
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         text = json.dumps(dict(sorted(self.data.items())), indent=1, ensure_ascii=False)
-        self.path.write_text(text + "\n", encoding="utf-8")
+        self.path.write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
 def dumps_day(day: DayMenu) -> str:
@@ -58,7 +58,7 @@ def write_day(day: DayMenu, folder: Path) -> Path:
     """data/menus/YYYY-MM-DD.json (see dumps_day)."""
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{day.date.isoformat()}.json"
-    path.write_text(dumps_day(day), encoding="utf-8")
+    path.write_text(dumps_day(day), encoding="utf-8", newline="\n")
     return path
 
 

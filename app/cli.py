@@ -52,15 +52,7 @@ def register(app: Flask) -> None:
             s.commit()
             if not got:
                 raise click.ClickException("no day files found in data/menus")
-            user = s.scalar(select(User).where(User.email == DEMO_EMAIL))
-            if user is None:
-                user = User(email=DEMO_EMAIL, password_hash=generate_password_hash(DEMO_PASSWORD))
-                s.add(user)
-            user.goal_kcal, user.goal_protein_g, user.goal_carbs_g, user.goal_fat_g = 2400, 120, 280, 80
-            s.flush()
-            s.execute(delete(LogEntry).where(LogEntry.user_id == user.id))
-            n = _sample_logs(s, user, today())
-            user.last_active_on = today()
+            n = seed_demo_user(s, today())
             s.commit()
         click.echo(f"loaded {len(got)} day file(s) ({got[0]} .. {got[-1]}); demo user {DEMO_EMAIL} / "
                    f"{DEMO_PASSWORD} with {n} log entries")
@@ -73,6 +65,20 @@ def register(app: Flask) -> None:
         with Session() as s:
             c = usage_counts(s)
         click.echo(f"registered users: {c['registered']}, weekly active users: {c['weekly_active']}")
+
+
+def seed_demo_user(s, end: dt.date) -> int:  # noqa: ANN001
+    """Create (or reset) the demo user with goals and a week of sample logs ending at `end`. Returns entry count."""
+    user = s.scalar(select(User).where(User.email == DEMO_EMAIL))
+    if user is None:
+        user = User(email=DEMO_EMAIL, password_hash=generate_password_hash(DEMO_PASSWORD))
+        s.add(user)
+    user.goal_kcal, user.goal_protein_g, user.goal_carbs_g, user.goal_fat_g = 2400, 120, 280, 80
+    s.flush()
+    s.execute(delete(LogEntry).where(LogEntry.user_id == user.id))
+    n = _sample_logs(s, user, end)
+    user.last_active_on = end
+    return n
 
 
 def _sample_logs(s, user: User, end: dt.date) -> int:  # noqa: ANN001
