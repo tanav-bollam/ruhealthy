@@ -10,7 +10,7 @@
 - [x] Fixture coverage tests (`tests/test_fixtures.py`)
 - Found and handled: cart-cookie 400s, QTY=0 empty reports, fractional portions, `Late NIght` tab typo, empty LDC breakfast
 
-## Phase 2: Parsers + models + tests (offline)
+## Phase 2: Parsers + models + tests (offline) (done)
 - `scraper/models.py`: pydantic `Item`, `Nutrition`, `Label`, `MenuDay` (None for dashes; non-negative numbers)
 - `scraper/parsers.py`: `parse_meal_tabs`, `parse_menu(html) -> list[Item]` (station from preceding h3, carbon tag, recnum/portion),
   `parse_report(html) -> dict[recnum*portion, Nutrition]`, `parse_label(html) -> Label` (nutrition, ingredients, allergens, not-available)

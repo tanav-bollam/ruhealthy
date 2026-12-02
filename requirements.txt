@@ -1,8 +1,15 @@
-# Phase 1 (recon). Later phases add flask, sqlalchemy, pydantic, etc.
+# Runtime (scraper + web app)
 requests==2.34.2
 beautifulsoup4==4.15.0
 lxml==6.2.1
 PyYAML==6.0.4
 tzdata==2026.6
-selenium==4.54.0   # recon screenshots only; the scheduled scraper does not need a browser
+pydantic==2.14.4
+SQLAlchemy==2.1.9
+Flask==3.1.3
+Flask-Login==0.6.3
+Flask-WTF==1.3.0
+email-validator==2.4.0
+# Dev / test
 pytest==9.2.0
+pytest-flask==1.3.0

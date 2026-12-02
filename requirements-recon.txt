@@ -1,0 +1,2 @@
+# Only for scripts/recon_screenshots.py (the scheduled scraper does not need a browser).
+selenium==4.54.0

@@ -1,2 +1,4 @@
+* text=auto eol=lf
+*.png binary
 # Keep fixtures byte-for-byte as the server sent them.
 tests/fixtures/** -text

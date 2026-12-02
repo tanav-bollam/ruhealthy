@@ -5,7 +5,7 @@ syncs it into SQLite → students browse menus, log food, and see dashboards. Al
 Full spec: `SPEC.md`. Phase checklist: `PLAN.md`. Site facts: `docs/SCRAPING_NOTES.md`. Everything is free/open source.
 
 ## Commands (Windows; venv `.venv`, Python 3.12)
-- Setup: `py -3.12 -m venv .venv && .venv/Scripts/python.exe -m pip install -r requirements.txt`
+- Setup: `py -3.12 -m venv .venv && .venv/Scripts/python.exe -m pip install -r requirements.txt` (+ `requirements-recon.txt` for Selenium screenshots)
 - Test: `.venv/Scripts/python.exe -m pytest -q`
 - Recapture fixtures (live site, ~30 requests, ~1 min): `.venv/Scripts/python.exe scripts/capture_fixtures.py`
   (`--labels-only` re-fetches only labels; `--date MM/DD/YYYY`). Then run `scripts/fixture_stats.py` and update the numbers in SCRAPING_NOTES.
