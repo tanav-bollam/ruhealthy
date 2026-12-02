@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.env
+instance/
+*.sqlite3
+*.db
+data/cache/
+*.log
+PROGRESS.md
+DECISIONS_AND_CONCERNS.md

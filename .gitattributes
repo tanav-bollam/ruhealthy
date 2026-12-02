@@ -1,0 +1,2 @@
+# Keep fixtures byte-for-byte as the server sent them.
+tests/fixtures/** -text

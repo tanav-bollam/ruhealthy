@@ -1,0 +1,330 @@
+{
+  "captured_at": "2026-12-02T16:14:20-05:00",
+  "menu_date": "12/02/2026",
+  "user_agent": "RUHealthyBot/0.1 (student nutrition project; polite, cached)",
+  "requests": 14,
+  "files": [
+    {
+      "file": "nutrpt_03_dinner.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 161290,
+      "note": "url not recorded"
+    },
+    {
+      "file": "nutrpt_03_lunch.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 171592,
+      "note": "url not recorded"
+    },
+    {
+      "file": "nutrpt_04_breakfast.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 121852,
+      "note": "url not recorded"
+    },
+    {
+      "file": "nutrpt_04_dinner.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 204006,
+      "note": "url not recorded"
+    },
+    {
+      "file": "nutrpt_04_late_knight.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 76045,
+      "note": "url not recorded"
+    },
+    {
+      "file": "nutrpt_04_lunch.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 258675,
+      "note": "url not recorded"
+    },
+    {
+      "file": "nutrpt_05_breakfast.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 93338,
+      "note": "url not recorded"
+    },
+    {
+      "file": "nutrpt_05_dinner.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 137743,
+      "note": "url not recorded"
+    },
+    {
+      "file": "nutrpt_05_lunch.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 151975,
+      "note": "url not recorded"
+    },
+    {
+      "file": "nutrpt_13_breakfast.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 402984,
+      "note": "url not recorded"
+    },
+    {
+      "file": "nutrpt_13_dinner.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 542333,
+      "note": "url not recorded"
+    },
+    {
+      "file": "nutrpt_13_late_night.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 410596,
+      "note": "url not recorded"
+    },
+    {
+      "file": "nutrpt_13_lunch.html",
+      "method": "POST",
+      "url": null,
+      "bytes": 542331,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_03_breakfast.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 66425,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_03_dinner.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 257800,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_03_lunch.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 276197,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_04_breakfast.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 189257,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_04_dinner.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 335539,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_04_late_knight.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 105751,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_04_lunch.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 433699,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_05_breakfast.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 137017,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_05_dinner.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 216408,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_05_lunch.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 241873,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_13_breakfast.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 686268,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_13_dinner.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 934225,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_13_late_night.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 698929,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_13_lunch.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 934224,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_landing.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 65019,
+      "note": "url not recorded"
+    },
+    {
+      "file": "pickmenu_nodata.html",
+      "method": "GET",
+      "url": null,
+      "bytes": 65235,
+      "note": "url not recorded"
+    },
+    {
+      "file": "label_150297_1.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=03&locationName=Livingston+Dining+Commons&dtdate=12%2F02%2F2026&RecNumAndPort=150297*1",
+      "bytes": 62742,
+      "note": ""
+    },
+    {
+      "file": "label_020067_8.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=03&locationName=Livingston+Dining+Commons&dtdate=12%2F02%2F2026&RecNumAndPort=020067*8",
+      "bytes": 61317,
+      "note": ""
+    },
+    {
+      "file": "label_155026_1.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=03&locationName=Livingston+Dining+Commons&dtdate=12%2F02%2F2026&RecNumAndPort=155026*1",
+      "bytes": 61125,
+      "note": ""
+    },
+    {
+      "file": "label_150056_2-3.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=04&locationName=Busch+Dining+Hall&dtdate=12%2F02%2F2026&RecNumAndPort=150056*2%2F3",
+      "bytes": 61317,
+      "note": ""
+    },
+    {
+      "file": "label_150017_2.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=04&locationName=Busch+Dining+Hall&dtdate=12%2F02%2F2026&RecNumAndPort=150017*2",
+      "bytes": 61072,
+      "note": ""
+    },
+    {
+      "file": "label_140149_4.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=04&locationName=Busch+Dining+Hall&dtdate=12%2F02%2F2026&RecNumAndPort=140149*4",
+      "bytes": 61300,
+      "note": ""
+    },
+    {
+      "file": "label_130201_1.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=04&locationName=Busch+Dining+Hall&dtdate=12%2F02%2F2026&RecNumAndPort=130201*1",
+      "bytes": 61442,
+      "note": ""
+    },
+    {
+      "file": "label_163051_1-2.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=05&locationName=Neilson+Dining+Hall&dtdate=12%2F02%2F2026&RecNumAndPort=163051*1%2F2",
+      "bytes": 61354,
+      "note": ""
+    },
+    {
+      "file": "label_130330_1.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=13&locationName=The+Atrium&dtdate=12%2F02%2F2026&RecNumAndPort=130330*1",
+      "bytes": 61409,
+      "note": ""
+    },
+    {
+      "file": "label_130449_4.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=13&locationName=The+Atrium&dtdate=12%2F02%2F2026&RecNumAndPort=130449*4",
+      "bytes": 61563,
+      "note": ""
+    },
+    {
+      "file": "label_195525_1.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=13&locationName=The+Atrium&dtdate=12%2F02%2F2026&RecNumAndPort=195525*1",
+      "bytes": 61770,
+      "note": ""
+    },
+    {
+      "file": "label_111255_1.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=13&locationName=The+Atrium&dtdate=12%2F02%2F2026&RecNumAndPort=111255*1",
+      "bytes": 61859,
+      "note": ""
+    },
+    {
+      "file": "label_140159_1.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=13&locationName=The+Atrium&dtdate=12%2F02%2F2026&RecNumAndPort=140159*1",
+      "bytes": 64391,
+      "note": ""
+    },
+    {
+      "file": "label_120127_2.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=13&locationName=The+Atrium&dtdate=12%2F02%2F2026&RecNumAndPort=120127*2",
+      "bytes": 61097,
+      "note": ""
+    },
+    {
+      "file": "label_210000_1.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=04&locationName=Busch+Dining+Hall&dtdate=12%2f02%2f2026&RecNumAndPort=210000*1",
+      "bytes": 54794,
+      "note": "nutrition NOT available (ASSORTED BAGELS, saved during recon)"
+    },
+    {
+      "file": "label_195028_1.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/label.aspx?locationNum=04&locationName=Busch+Dining+Hall&dtdate=12%2F02%2F2026&RecNumAndPort=195028*1",
+      "bytes": 61223,
+      "note": "missing fields: fiber is dashed in nutrpt_04_breakfast.html (BOILED HAM SLICED)"
+    },
+    {
+      "file": "next_day/pickmenu_05_lunch.html",
+      "method": "GET",
+      "url": "https://menuportal23.dining.rutgers.edu/FoodPronet/pickmenu.aspx?sName=Rutgers+University+Dining&dtdate=12%2F03%2F2026&locationNum=05&locationName=Neilson+Dining+Hall&naFlag=1&activeMeal=Lunch",
+      "bytes": 248234,
+      "note": "Neilson lunch for 12/03/2026 (fetched 12/02): for cross-day dedupe tests"
+    }
+  ]
+}

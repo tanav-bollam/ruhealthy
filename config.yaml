@@ -1,0 +1,29 @@
+# RUHealthy configuration. Verified against the live site on 2026-12-02 (see docs/SCRAPING_NOTES.md).
+timezone: America/New_York
+
+source:
+  base_url: https://menuportal23.dining.rutgers.edu/FoodPronet/
+  s_name: Rutgers University Dining
+
+scraper:
+  user_agent: "RUHealthyBot/0.1 (student nutrition project; polite, cached)"
+  contact: ""            # TODO(owner): a repo URL or email to append to the User-Agent
+  min_delay_s: 1.5
+  timeout_s: 30
+  retries: 3             # backoff 2 s, 4 s, 8 s
+  max_new_labels_per_run: 150
+
+# locationNum -> hall. Mapping evidence is in docs/SCRAPING_NOTES.md ("Locations").
+locations:
+  - {num: "04", name: Busch Dining Hall, campus: Busch}
+  - {num: "03", name: Livingston Dining Commons, campus: Livingston}
+  - {num: "05", name: Neilson Dining Hall, campus: Cook/Douglass}
+  - {num: "13", name: The Atrium, campus: College Avenue}
+
+# Site tab text -> our meal key. Tabs are discovered per day; unknown tabs are kept as lower_snake_case.
+meals:
+  Breakfast: breakfast
+  Lunch: lunch
+  Dinner: dinner
+  Late Knight: late_night
+  Late NIght: late_night   # sic: The Atrium's tab text
